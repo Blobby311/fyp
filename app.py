@@ -318,13 +318,16 @@ def _edge_window(floor=0.15):
 
 
 def stitch_cam(cams, coords, weights, shape_hw, blur_sigma=6, border=24, floor=0.2):
-    """Cross-fade overlapping CAMs, smooth seams, then fade the outer analysed border."""
+    """Cross-fade overlapping CAMs. Tiles that support the predicted class less are faded,
+    so the strongest evidence stays visible; then smooth seams and fade the outer border."""
     window = _edge_window()
+    rel = np.asarray(weights, np.float32) ** 2          # emphasise the tiles that agree with the verdict
+    rel = rel / (rel.max() + 1e-8)                      # best tile = 1, weaker tiles fade
     acc = np.zeros(shape_hw, np.float32)
     wsum = np.zeros(shape_hw, np.float32)
-    for gray, (y, x), weight in zip(cams, coords, weights):
-        acc[y:y + TH, x:x + TW] += gray * window * weight
-        wsum[y:y + TH, x:x + TW] += window * weight
+    for gray, (y, x), r in zip(cams, coords, rel):
+        acc[y:y + TH, x:x + TW] += gray * window * r
+        wsum[y:y + TH, x:x + TW] += window
     out = np.divide(acc, wsum, out=np.zeros_like(acc), where=wsum > 1e-8)
     if blur_sigma:
         out = cv2.GaussianBlur(out, (0, 0), blur_sigma)
