@@ -321,7 +321,7 @@ def stitch_cam(cams, coords, weights, shape_hw, blur_sigma=6, border=24, floor=0
     """Cross-fade overlapping CAMs. Tiles that support the predicted class less are faded,
     so the strongest evidence stays visible; then smooth seams and fade the outer border."""
     window = _edge_window()
-    rel = np.asarray(weights, np.float32) ** 2          # emphasise the tiles that agree with the verdict
+    rel = np.asarray(weights, np.float32) ** 6          # emphasise the tiles that agree with the verdict
     rel = rel / (rel.max() + 1e-8)                      # best tile = 1, weaker tiles fade
     acc = np.zeros(shape_hw, np.float32)
     wsum = np.zeros(shape_hw, np.float32)
@@ -646,10 +646,9 @@ with st.sidebar:
     st.markdown("**Analysis mode**")
     st.markdown("Multi-crop (several tiles)")
     multi = True
-    grid = st.select_slider("Max tiles per side", options=[2, 3, 4, 5], value=MAX_ROWS,
-                            help="Up to grid x grid tiles. More tiles cover more of a large image but take longer.")
-    st.caption(f"Up to {grid * grid} tiles. A 12-megapixel photo is still only partly covered even with 25 tiles, "
-               "and time grows with the number of tiles.")
+    grid = MAX_ROWS   # fixed: at most 3 x 3 = 9 tiles, chosen automatically from the image size
+    st.caption(f"Tiles are chosen automatically from the image size, up to {grid * grid}. "
+               "A large photo is still only partly covered, and time grows with the number of tiles.")
 
     st.markdown("**Explainability method**")
     st.markdown(CAM_METHOD)
