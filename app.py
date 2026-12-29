@@ -44,6 +44,8 @@ MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 
 MODEL_FILES = ["vit_fyp_best.pth"]
+MODEL_URL = "https://github.com/Blobby311/fyp/releases/download/v1.0/vit_fyp_best.pth"
+MODEL_BYTES = 343285365   # expected file size, used to catch a partial download
 CAM_METHOD = "GradCAM"   # alternatives include "LayerCAM" and "GradCAMPlusPlus"
 CAM_LAYER = -2           # ViT transformer block: -1 is last, -2 is previous
 CAM_SHOW_ABOVE = 0.45    # display only: hide the weakest part of each map (fraction of its maximum)
@@ -157,13 +159,29 @@ def build_model():
     return ViTForImageClassification(ViTConfig(num_labels=3))
 
 
-@st.cache_resource(show_spinner="Loading model...")
+def _download_weights(dest: Path):
+    """Fetch the weights from the GitHub Release (used on hosted deployments)."""
+    import os
+    import urllib.request
+    tmp = dest.with_suffix(".part")
+    urllib.request.urlretrieve(MODEL_URL, tmp)
+    if os.path.getsize(tmp) != MODEL_BYTES:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError("Weights download was incomplete. Please reload the page.")
+    tmp.replace(dest)
+
+
+@st.cache_resource(show_spinner="Loading model (first start downloads about 330 MB)...")
 def load_model():
-    """Load the trained 3-class weights. Returns None if no weights file is found."""
+    """Load the trained 3-class weights. Downloads them if the file is not next to app.py."""
     folder = Path(__file__).parent
     weights = next((folder / f for f in MODEL_FILES if (folder / f).exists()), None)
     if weights is None:
-        return None
+        weights = folder / MODEL_FILES[0]
+        try:
+            _download_weights(weights)
+        except Exception:
+            return None
 
     model = build_model()
     model.load_state_dict(torch.load(weights, map_location="cpu"))
