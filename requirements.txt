@@ -3,6 +3,7 @@ streamlit==1.55.0
 torch
 torchvision
 transformers==5.5.0
+kernels<0.15
 albumentations==2.0.8
 opencv-python-headless>=4.8.0
 Pillow>=10.0.0
