@@ -1,0 +1,13 @@
+file,true,predicted,confidence,result
+casia_au__Au_nat_10123.jpg,Authentic,Photo-edited,0.72,misclassified
+nature_stable_diffusion_v_1_4__ILSVRC2012_val_00046356.JPEG,Authentic,Authentic,0.857,correct
+casia_au__Au_cha_30188.jpg,Authentic,Authentic,0.781,correct
+imd2020_orig__1c055r_orig.jpg,Authentic,Photo-edited,0.571,misclassified
+casia_tp__Tp_D_NRN_M_B_nat10155_nat10164_12115.jpg,Photo-edited,Photo-edited,0.725,correct
+casia_tp__Tp_D_NRN_S_N_nat00076_nat00086_10081.tif,Photo-edited,Photo-edited,0.855,correct
+imd2020__c98urai_0.png,Photo-edited,Authentic,0.61,misclassified
+casia_tp__Tp_S_CNN_S_N_ani20032_ani20032_02075.tif,Photo-edited,Authentic,0.804,misclassified
+stable_diffusion_v_1_5__139_sdv5_00027.png,AI-generated,AI-generated,0.944,correct
+Midjourney__778_midjourney_88.png,AI-generated,AI-generated,0.892,correct
+wukong__127_wukong_image61.png,AI-generated,Authentic,0.407,misclassified
+Midjourney__588_midjourney_88.png,AI-generated,Authentic,0.49,misclassified
