@@ -48,7 +48,7 @@ MODEL_URL = "https://github.com/Blobby311/fyp/releases/download/v1.0/vit_fyp_bes
 MODEL_BYTES = 343285365   # expected file size, used to catch a partial download
 CAM_METHOD = "GradCAM"   # alternatives include "LayerCAM" and "GradCAMPlusPlus"
 CAM_LAYER = -2           # ViT transformer block: -1 is last, -2 is previous
-CAM_SHOW_ABOVE = 0.45    # display only: hide the weakest part of each map (fraction of its maximum)
+CAM_SHOW_ABOVE = 0.15   
 QF_LEVELS = [100, 90, 75, 50]
 QF_NAMES = {100: "None", 90: "Light", 75: "Medium", 50: "Heavy (WhatsApp-like)"}
 
