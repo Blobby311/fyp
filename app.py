@@ -184,7 +184,7 @@ def load_model():
             return None
 
     model = build_model()
-    model.load_state_dict(torch.load(weights, map_location="cpu"))
+    model.load_state_dict(torch.load(weights, map_location="cpu", mmap=True, weights_only=True))
     model.eval()
     return model
 
@@ -252,10 +252,13 @@ def preprocess(crop: np.ndarray) -> torch.Tensor:
 
 
 @torch.no_grad()
-def predict_crops(model, crops) -> np.ndarray:
-    """Softmax probabilities for each crop, one row per crop (batched)."""
-    x = torch.cat([preprocess(c) for c in crops], dim=0)
-    return torch.softmax(model(x, interpolate_pos_encoding=True).logits, dim=1).numpy()
+def predict_crops(model, crops, chunk=1) -> np.ndarray:
+    """Softmax probabilities for each crop, processing a small batch at a time."""
+    out = []
+    for start in range(0, len(crops), chunk):
+        x = torch.cat([preprocess(c) for c in crops[start:start + chunk]], dim=0)
+        out.append(torch.softmax(model(x, interpolate_pos_encoding=True).logits, dim=1).numpy())
+    return np.concatenate(out, axis=0)
 
 
 def predict_image(model, image: Image.Image, multi: bool, coords=None, grid: int = MAX_ROWS):
@@ -298,7 +301,7 @@ def load_cam(method: str = CAM_METHOD, layer: int = CAM_LAYER):
     )
 
 
-def tile_cams(crops, idx, chunk=8):
+def tile_cams(crops, idx, chunk=1):
     """Return one TH x TW CAM per tile for class idx."""
     from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 
@@ -387,7 +390,7 @@ def overlay_cam(rgb: np.ndarray, gray: np.ndarray, strength: float = 0.65) -> np
 
 
 # ── Full analysis of one image (cached, so button clicks don't re-run the model) ─
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=1)
 def analyse(raw: bytes, multi: bool = False, grid: int = MAX_ROWS):
     model = load_model()
     image = Image.open(io.BytesIO(raw)).convert("RGB")
